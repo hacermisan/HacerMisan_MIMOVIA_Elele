@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elele MİMOVİA</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-dark: #0b132b;
+      --bg-card: #1c2541;
+      --ice-blue: #a8dadc;
+      --gold: #d4af37;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(168, 218, 220, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- 1. ADIM: AÇILIŞ & DİL SEÇİM EKRANI --- */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1c2541 0%, #0b132b 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      z-index: 1000;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .brand-logo-box {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInDown 0.8s ease forwards;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--ice-blue);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #ffffff 20%, var(--ice-blue) 60%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-line {
+      width: 60px;
+      height: 2px;
+      background: var(--gold);
+      margin: 14px auto 0;
+      border-radius: 2px;
+    }
+
+    .lang-container {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(15px);
+      animation: fadeInUp 0.8s ease 0.6s forwards;
+    }
+
+    .lang-prompt {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 15px 20px;
+      background: rgba(28, 37, 65, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      color: var(--text-light);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .lang-btn i {
+      width: 18px;
+      height: 18px;
+      color: var(--ice-blue);
+    }
+
+    /* --- ANA UYGULAMA İSKELETİ --- */
+    .app-container {
+      display: none;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 96px;
+    }
+
+    .app-container.active {
+      display: block;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .top-logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--ice-blue);
+    }
+
+    .top-logo span {
+      color: var(--gold);
+      font-weight: 400;
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .change-lang-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--ice-blue);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* --- 2. ADIM: ANA KATEGORİLER & PLUS ACİL BUTONU --- */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-light);
+      padding: 14px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover,
+    .cat-btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .cat-btn i {
+      width: 18px;
+      height: 18px;
+      color: var(--ice-blue);
+      flex-shrink: 0;
+    }
+
+    .plus-emergency-btn {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(168, 218, 220, 0.16));
+      border: 1.5px solid var(--gold);
+      color: var(--text-light);
+      padding: 15px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .plus-emergency-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .plus-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .plus-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--bg-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plus-badge i {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.5;
+    }
+
+    .emergency-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .emergency-panel.open {
+      display: block;
+    }
+
+    .emergency-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ice-blue);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .emergency-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .emergency-list:last-child {
+      margin-bottom: 0;
+    }
+
+    .call-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: rgba(11, 19, 43, 0.75);
+      border: 1px solid var(--border-color);
+      color: var(--text-light);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .call-link:hover {
+      border-color: var(--ice-blue);
+    }
+
+    .call-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .call-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .call-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* --- GÖNDERİLER SAYFASI / LİSTESİ --- */
+    .posts-section {
+      margin-top: 8px;
+    }
+
+    .posts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .posts-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ice-blue);
+    }
+
+    .clear-filter-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .clear-filter-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .posts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .post-image-box {
+      width: 100%;
+      height: 170px;
+      background: rgba(11, 19, 43, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ice-blue);
+      position: relative;
+    }
+
+    .post-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-tag {
+      position: absolute;
+      top: 10px;
+      inset-inline-start: 10px;
+      background: rgba(11, 19, 43, 0.88);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .post-body {
+      padding: 12px 14px;
+    }
+
+    .post-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-light);
+    }
+
+    .post-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ice-blue);
+    }
+
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* --- DİĞER ALT SEKMELER --- */
+    .sub-view {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .sub-view.active {
+      display: block;
+    }
+
+    .sub-view-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ice-blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: rgba(11, 19, 43, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-light);
+      font-size: 13px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--gold);
+      color: var(--bg-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      }
+
+    /* --- 3. ADIM: ALT GEZİNME ÇUBUĞU --- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(11, 19, 43, 0.96);
+      border-top: 1px solid var(--border-color);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 900;
+    }
+
+    .bottom-nav.active {
+      display: grid;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 10px;
+    }
+
+    .nav-btn i {
+      width: 19px;
+      height: 19px;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ADIM: LOGO VE DİL SEÇİMİ -->
+  <section id="step1-splash" class="splash-screen">
+    <div class="brand-logo-box">
+      <span class="brand-sub">ELELE</span>
+      <h1 class="brand-title">MİMOVİA</h1>
+      <div class="brand-line"></div>
+    </div>
+
+    <div class="lang-container">
+      <p class="lang-prompt">اللغة • Dil • Language</p>
+
+      <button type="button" class="lang-btn" onclick="selectLanguage('ar')">
+        <span>العربية</span>
+        <i data-lucide="chevron-left"></i>
+      </button>
+
+      <button type="button" class="lang-btn" onclick="selectLanguage('tr')">
+        <span>Türkçe</span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+
+      <button type="button" class="lang-btn" onclick="selectLanguage('en')">
+        <span>English</span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <main id="main-app" class="app-container">
+    <header class="top-bar">
+      <div class="top-logo"><span>ELELE</span> MİMOVİA</div>
+      <button type="button" class="change-lang-mini" onclick="openLanguageScreen()">
+        <i data-lucide="globe" style="width:14px; height:14px;"></i>
+        <span id="current-lang-label">TR</span>
+      </button>
+    </header>
+
+    <!-- ANA SAYFA GÖRÜNÜMÜ -->
+    <div id="view-home">
+      <section id="step2-categories">
+        <div class="category-grid">
+          <button type="button" class="cat-btn" data-cat="secondhand_swap_donate" onclick="selectMainCategory('secondhand_swap_donate', this)">
+            <i data-lucide="repeat"></i>
+            <span data-i18n="catSecondhandSwapDonate"></span>
+          </button>
+
+          <button type="button" class="cat-btn" data-cat="jobs" onclick="selectMainCategory('jobs', this)">
+            <i data-lucide="briefcase"></i>
+            <span data-i18n="catJobs"></span>
+          </button>
+
+          <button type="button" class="cat-btn" data-cat="handmade" onclick="selectMainCategory('handmade', this)">
+            <i data-lucide="sparkles"></i>
+            <span data-i18n="catHandmade"></span>
+          </button>
+
+          <button type="button" class="cat-btn" data-cat="rent_sale" onclick="selectMainCategory('rent_sale', this)">
+            <i data-lucide="home"></i>
+            <span data-i18n="catRentSale"></span>
+          </button>
+
+          <button type="button" class="plus-emergency-btn" onclick="toggleEmergencyPanel()">
+            <span class="plus-left">
+              <span class="plus-badge"><i data-lucide="plus"></i></span>
+              <span data-i18n="plusPharmacyEmergency"></span>
+            </span>
+            <i data-lucide="chevron-down" id="plus-chevron" style="width:18px; height:18px; color:var(--gold);"></i>
+          </button>
+        </div>
+
+        <div id="emergency-panel" class="emergency-panel">
+          <div class="emergency-section-title">
+            <i data-lucide="pill" style="width:15px; height:15px;"></i>
+            <span data-i18n="onDutyPharmacies"></span>
+          </div>
+          <div class="emergency-list">
+            <a class="call-link" href="tel:+96323000001">
+              <span class="call-meta">
+                <span data-i18n="pharmacyCentral"></span>
+                <span class="call-sub" data-i18n="idlibCenter"></span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+            <a class="call-link" href="tel:+96323000002">
+              <span class="call-meta">
+                <span data-i18n="pharmacyBinnish"></span>
+                <span class="call-sub" data-i18n="binnishArea"></span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+          </div>
+
+          <div class="emergency-section-title">
+            <i data-lucide="siren" style="width:15px; height:15px;"></i>
+            <span data-i18n="emergencyNumbers"></span>
+          </div>
+          <div class="emergency-list">
+            <a class="call-link" href="tel:112">
+              <span class="call-meta">
+                <span data-i18n="emergencyGeneral"></span>
+                <span class="call-sub">112</span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+            <a class="call-link" href="tel:110">
+              <span class="call-meta">
+                <span data-i18n="emergencyAmbulanceFire"></span>
+                <span class="call-sub">110</span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <main id="main-app" class="app-container">
+    <header class="top-bar">
+      <div class="top-logo"><span>ELELE</span> MİMOVİA</div>
+      <button type="button" class="change-lang-mini" onclick="openLanguageScreen()">
+        <i data-lucide="globe" style="width:14px; height:14px;"></i>
+        <span id="current-lang-label">TR</span>
+      </button>
+    </header>
+
+    <!-- ANA SAYFA GÖRÜNÜMÜ -->
+    <div id="view-home">
+      <section id="step2-categories">
+        <div class="category-grid">
+          <button type="button" class="cat-btn" data-cat="secondhand_swap_donate" onclick="selectMainCategory('secondhand_swap_donate', this)">
+            <i data-lucide="repeat"></i>
+            <span data-i18n="catSecondhandSwapDonate"></span>
+          </button>
+
+          <button type="button" class="cat-btn" data-cat="jobs" onclick="selectMainCategory('jobs', this)">
+            <i data-lucide="briefcase"></i>
+            <span data-i18n="catJobs"></span>
+          </button>
+
+          <button type="button" class="cat-btn" data-cat="handmade" onclick="selectMainCategory('handmade', this)">
+            <i data-lucide="sparkles"></i>
+            <span data-i18n="catHandmade"></span>
+          </button>
+
+          <button type="button" class="cat-btn" data-cat="rent_sale" onclick="selectMainCategory('rent_sale', this)">
+            <i data-lucide="home"></i>
+            <span data-i18n="catRentSale"></span>
+          </button>
+
+          <button type="button" class="plus-emergency-btn" onclick="toggleEmergencyPanel()">
+            <span class="plus-left">
+              <span class="plus-badge"><i data-lucide="plus"></i></span>
+              <span data-i18n="plusPharmacyEmergency"></span>
+            </span>
+            <i data-lucide="chevron-down" id="plus-chevron" style="width:18px; height:18px; color:var(--gold);"></i>
+          </button>
+        </div>
+
+        <div id="emergency-panel" class="emergency-panel">
+          <div class="emergency-section-title">
+            <i data-lucide="pill" style="width:15px; height:15px;"></i>
+            <span data-i18n="onDutyPharmacies"></span>
+          </div>
+          <div class="emergency-list">
+            <a class="call-link" href="tel:+96323000001">
+              <span class="call-meta">
+                <span data-i18n="pharmacyCentral"></span>
+                <span class="call-sub" data-i18n="idlibCenter"></span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+            <a class="call-link" href="tel:+96323000002">
+              <span class="call-meta">
+                <span data-i18n="pharmacyBinnish"></span>
+                <span class="call-sub" data-i18n="binnishArea"></span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+          </div>
+
+          <div class="emergency-section-title">
+            <i data-lucide="siren" style="width:15px; height:15px;"></i>
+            <span data-i18n="emergencyNumbers"></span>
+          </div>
+          <div class="emergency-list">
+            <a class="call-link" href="tel:112">
+              <span class="call-meta">
+                <span data-i18n="emergencyGeneral"></span>
+                <span class="call-sub">112</span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+            <a class="call-link" href="tel:110">
+              <span class="call-meta">
+                <span data-i18n="emergencyAmbulanceFire"></span>
+                <span class="call-sub">110</span>
+              </span>
+              <span class="call-action">
+                <i data-lucide="phone-call" style="width:15px; height:15px;"></i>
+                <span data-i18n="callNow"></span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>    
+      
+<!-- GÖNDERİLER LİSTESİ -->
+      <section id="posts-page" class="posts-section">
+        <div class="posts-header">
+          <h2 id="posts-section-title" class="posts-title" data-i18n="allPostsTitle"></h2>
+          <button type="button" id="clear-category-btn" class="clear-filter-btn" onclick="clearCategoryFilter()" style="display:none;" data-i18n="showAll"></button>
+        </div>
+        <div id="posts-list" class="posts-list"></div>
+      </section>
+    </div>
+
+    <!-- 3. ADIM: FOTOĞRAF EKLEME / ÇEKME -->
+    <section id="view-add-photo" class="sub-view">
+      <h2 class="sub-view-title">
+        <i data-lucide="camera"></i>
+        <span data-i18n="navAddPhoto"></span>
+      </h2>
+      <div class="form-group">
+        <label class="form-label" data-i18n="selectPhotoLabel"></label>
+        <input id="post-photo-input" class="form-input" type="file" accept="image/*" capture="environment" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="postCategoryLabel"></label>
+        <select id="post-category-select" class="form-select">
+          <option value="secondhand_swap_donate" data-i18n="catSecondhandSwapDonate"></option>
+          <option value="jobs" data-i18n="catJobs"></option>
+          <option value="handmade" data-i18n="catHandmade"></option>
+          <option value="rent_sale" data-i18n="catRentSale"></option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="postTitleLabel"></label>
+        <input id="post-title-input" class="form-input" type="text" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="postDescLabel"></label>
+        <textarea id="post-desc-input" class="form-textarea" rows="3"></textarea>
+      </div>
+      <button type="button" class="primary-btn" onclick="addNewPost()" data-i18n="publishPostBtn"></button>
+    </section>
+
+    <!-- 3. ADIM: MESAJ KISMI -->
+    <section id="view-messages" class="sub-view">
+      <h2 class="sub-view-title">
+        <i data-lucide="message-circle"></i>
+        <span data-i18n="navMessages"></span>
+      </h2>
+      <div class="empty-state" data-i18n="messagesEmptyText"></div>
+    </section>
+
+    <!-- 3. ADIM: PROFİL KISMI -->
+    <section id="view-profile" class="sub-view">
+      <h2 class="sub-view-title">
+        <i data-lucide="user"></i>
+        <span data-i18n="navProfile"></span>
+      </h2>
+      <div class="empty-state" data-i18n="profileEmptyText"></div>
+    </section>
+  </main>
+
+  <!-- 3. ADIM: ALT GEZİNME ÇUBUĞU -->
+  <nav id="step3-bottom-nav" class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="home" onclick="switchBottomTab('home', this)">
+      <i data-lucide="home"></i>
+      <span data-i18n="navHome"></span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="add-photo" onclick="switchBottomTab('add-photo', this)">
+      <i data-lucide="camera"></i>
+      <span data-i18n="navAddPhoto"></span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="messages" onclick="switchBottomTab('messages', this)">
+      <i data-lucide="message-circle"></i>
+      <span data-i18n="navMessages"></span>
+    </button>
+
+    <button type="button" class="nav-btn" data-tab="profile" onclick="switchBottomTab('profile', this)">
+      <i data-lucide="user"></i>
+      <span data-i18n="navProfile"></span>
+    </button>
+  </nav>
+
+    <script>
+    const translations = {
+      ar: {
+        dir: "rtl",
+        langCode: "AR",
+        catSecondhandSwapDonate: "مستعمل، تبادل، تبرع",
+        catJobs: "فرص عمل",
+        catHandmade: "سوق الأعمال اليدوية",
+        catRentSale: "إيجار، بيع",
+        plusPharmacyEmergency: "صيدليات المناوبة وأرقام الطوارئ",
+        onDutyPharmacies: "صيدليات المناوبة",
+        pharmacyCentral: "صيدلية المناوبة المركزية",
+        pharmacyBinnish: "صيدلية المناوبة في بنش",
+        idlibCenter: "إدلب - المركز",
+        binnishArea: "بنش وريفها",
+        emergencyNumbers: "أرقام الطوارئ",
+        emergencyGeneral: "طوارئ عامة",
+        emergencyAmbulanceFire: "إسعاف وإطفاء",
+        callNow: "اتصال",
+        navHome: "الرئيسية",
+        navAddPhoto: "إضافة صورة",
+        navMessages: "الرسائل",
+        navProfile: "الحساب",
+        allPostsTitle: "جميع المنشورات",
+        showAll: "عرض الكل",
+        noPostsInCat: "لا توجد منشورات في هذا القسم حالياً.",
+        selectPhotoLabel: "اختر صورة أو التقط صورة",
+        postCategoryLabel: "القسم",
+        postTitleLabel: "العنوان",
+        postDescLabel: "الوصف",
+        publishPostBtn: "نشر",
+        messagesEmptyText: "صندوق الرسائل جاهز للربط.",
+        profileEmptyText: "الملف الشخصي جاهز للربط.",
+        locationIdlib: "إدلب"
+      },
+      tr: {
+        dir: "ltr",
+        langCode: "TR",
+        catSecondhandSwapDonate: "İkinci El, Takas, Bağış",
+        catJobs: "İş İlanları",
+        catHandmade: "El Emeği Pazarı",
+        catRentSale: "Kiralık, Satılık",
+        plusPharmacyEmergency: "Nöbetçi Eczaneler ve Acil Numaralar",
+        onDutyPharmacies: "Nöbetçi Eczaneler",
+        pharmacyCentral: "Merkez Nöbetçi Eczane",
+        pharmacyBinnish: "Biniş Nöbetçi Eczane",
+        idlibCenter: "İdlib Merkez",
+        binnishArea: "Biniş ve Çevresi",
+        emergencyNumbers: "Acil Numaralar",
+        emergencyGeneral: "Genel Acil",
+        emergencyAmbulanceFire: "Ambulans ve İtfaiye",
+        callNow: "Ara",
+        navHome: "Ana Sayfa",
+        navAddPhoto: "Fotoğraf Ekle",
+        navMessages: "Mesajlar",
+        navProfile: "Profil",
+        allPostsTitle: "Tüm Gönderiler",
+        showAll: "Tümünü Göster",
+        noPostsInCat: "Bu kategoride henüz gönderi bulunmuyor.",
+        selectPhotoLabel: "Fotoğraf seç veya çek",
+        postCategoryLabel: "Kategori",
+        postTitleLabel: "Başlık",
+        postDescLabel: "Açıklama",
+        publishPostBtn: "Gönderiyi Paylaş",
+        messagesEmptyText: "Mesajlar bölümü bir sonraki adımda bağlanmak üzere hazır.",
+        profileEmptyText: "Profil bölümü bir sonraki adımda bağlanmak üzere hazır.",
+        locationIdlib: "İdlib"
+      },
+      en: {
+        dir: "ltr",
+        langCode: "EN",
+        catSecondhandSwapDonate: "Second-hand, Swap, Donate",
+        catJobs: "Job Listings",
+        catHandmade: "Handmade Market",
+        catRentSale: "Rent, Sale",
+        plusPharmacyEmergency: "On-Duty Pharmacies & Emergency Numbers",
+        onDutyPharmacies: "On-Duty Pharmacies",
+        pharmacyCentral: "Central On-Duty Pharmacy",
+        pharmacyBinnish: "Binnish On-Duty Pharmacy",
+        idlibCenter: "Idlib Center",
+        binnishArea: "Binnish & Surroundings",
+        emergencyNumbers: "Emergency Numbers",
+        emergencyGeneral: "General Emergency",
+        emergencyAmbulanceFire: "Ambulance & Fire",
+        callNow: "Call",
+        navHome: "Home",
+        navAddPhoto: "Add Photo",
+        navMessages: "Messages",
+        navProfile: "Profile",
+        allPostsTitle: "All Posts",
+        showAll: "Show All",
+        noPostsInCat: "No posts in this category yet.",
+        selectPhotoLabel: "Choose or take a photo",
+        postCategoryLabel: "Category",
+        postTitleLabel: "Title",
+        postDescLabel: "Description",
+        publishPostBtn: "Publish Post",
+        messagesEmptyText: "Messages section is ready for the next step.",
+        profileEmptyText: "Profile section is ready for the next step.",
+        locationIdlib: "Idlib"
+      }
+    };  
+
+  const samplePosts = [
+      {
+        id: 1,
+        category: "secondhand_swap_donate",
+        title: {
+          tr: "İhtiyaç Sahibi Aile İçin Kışlık Battaniye Bağışı",
+          ar: "تبرع بأغطية شتوية للعائلات المحتاجة",
+          en: "Winter Blanket Donation for Families in Need"
+        },
+        desc: {
+          tr: "Temiz durumda, bağış amaçlı paylaşılmıştır.",
+          ar: "بحالة نظيفة ومقدمة للتبرع.",
+          en: "Clean condition, shared for donation."
+        },
+        image: ""
+      },
+      {
+        id: 2,
+        category: "handmade",
+        title: {
+          tr: "El İşlemesi Nakışlı Çanta",
+          ar: "حقيبة مطرزة يدوياً",
+          en: "Hand-Embroidered Bag"
+        },
+        desc: {
+          tr: "Özgün el emeği tasarım ürün.",
+          ar: "منتج يدوي بتصميم مميز.",
+          en: "Original handmade design piece."
+        },
+        image: ""
+      },
+      {
+        id: 3,
+        category: "jobs",
+        title: {
+          tr: "Satış ve Müşteri İletişimi Elemanı",
+          ar: "موظف مبيعات وتواصل مع العملاء",
+          en: "Sales & Customer Communication Staff"
+        },
+        desc: {
+          tr: "Tam zamanlı yerel çalışma ilanı.",
+          ar: "إعلان عمل محلي بدوام كامل.",
+          en: "Full-time local job listing."
+        },
+        image: ""
+      },
+      {
+        id: 4,
+        category: "rent_sale",
+        title: {
+          tr: "Merkezi Konumda Kiralık Daire",
+          ar: "شقة للإيجار في موقع مركزي",
+          en: "Apartment for Rent in Central Area"
+        },
+        desc: {
+          tr: "Ulaşıma yakın, aydınlık daire.",
+          ar: "شقة مضيئة قريبة من المواصلات.",
+          en: "Bright apartment close to transit."
+        },
+        image: ""
+      }
+    ];
+
+let currentLang = "tr";
+    let activeMainCategory = null;
+    let uploadedTempImage = "";
+
+    function selectLanguage(lang) {
+      currentLang = lang;
+      const dict = translations[lang];
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dict.dir;
+      document.getElementById("current-lang-label").textContent = dict.langCode;
+
+      applyTranslations();
+      renderPosts();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      document.getElementById("step1-splash").classList.add("hidden");
+      document.getElementById("main-app").classList.add("active");
+      document.getElementById("step3-bottom-nav").classList.add("active");
+    }
+
+    function openLanguageScreen() {
+      document.getElementById("step1-splash").classList.remove("hidden");
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function applyTranslations() {
+      const dict = translations[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+    }
+
+    function toggleEmergencyPanel() {
+      const panel = document.getElementById("emergency-panel");
+      panel.classList.toggle("open");
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function selectMainCategory(catKey, btnEl) {
+      activeMainCategory = catKey;
+      document.querySelectorAll(".cat-btn").forEach(function (btn) {
+        btn.classList.remove("active");
+      });
+      if (btnEl) {
+        btnEl.classList.add("active");
+      }
+      renderPosts();
+      document.getElementById("posts-page").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function clearCategoryFilter() {
+      activeMainCategory = null;
+      document.querySelectorAll(".cat-btn").forEach(function (btn) {
+        btn.classList.remove("active");
+      });
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const dict = translations[currentLang];
+      const listEl = document.getElementById("posts-list");
+      const titleEl = document.getElementById("posts-section-title");
+      const clearBtn = document.getElementById("clear-category-btn");
+
+      const filtered = activeMainCategory
+        ? samplePosts.filter(function (item) { return item.category === activeMainCategory; })
+        : samplePosts;
+
+      const catMap = {
+        secondhand_swap_donate: dict.catSecondhandSwapDonate,
+        jobs: dict.catJobs,
+        handmade: dict.catHandmade,
+        rent_sale: dict.catRentSale
+      };
+
+      if (activeMainCategory) {
+        titleEl.textContent = catMap[activeMainCategory] || dict.allPostsTitle;
+        clearBtn.style.display = "inline-block";
+      } else {
+        titleEl.textContent = dict.allPostsTitle;
+        clearBtn.style.display = "none";
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">' + dict.noPostsInCat + '</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function (post) {
+        const catLabel = catMap[post.category] || "";
+        const mediaHtml = post.image
+          ? '<img src="' + post.image + '" alt="" />'
+          : '<i data-lucide="image" style="width:36px; height:36px;"></i>';
+
+        return (
+          '<article class="post-card">' +
+            '<div class="post-image-box">' +
+              mediaHtml +
+              '<span class="post-tag">' + catLabel + '</span>' +
+            '</div>' +
+            '<div class="post-body">' +
+              '<div class="post-title">' + (post.title[currentLang] || post.title.tr) + '</div>' +
+              '<p class="post-desc">' + (post.desc[currentLang] || post.desc.tr) + '</p>' +
+              '<div class="post-footer">' +
+                '<span>' + dict.locationIdlib + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function switchBottomTab(tabName, btnEl) {
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.classList.remove("active");
+      });
+      if (btnEl) {
+        btnEl.classList.add("active");
+      }
+
+      document.getElementById("view-home").style.display = tabName === "home" ? "block" : "none";
+      document.getElementById("view-add-photo").classList.toggle("active", tabName === "add-photo");
+      document.getElementById("view-messages").classList.toggle("active", tabName === "messages");
+      document.getElementById("view-profile").classList.toggle("active", tabName === "profile");
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    document.getElementById("post-photo-input").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        uploadedTempImage = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        uploadedTempImage = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function addNewPost() {
+      const cat = document.getElementById("post-category-select").value;
+      const titleVal = document.getElementById("post-title-input").value.trim();
+      const descVal = document.getElementById("post-desc-input").value.trim();
+
+      if (!titleVal) {
+        return;
+      }
+
+      samplePosts.unshift({
+        id: Date.now(),
+        category: cat,
+        title: { tr: titleVal, ar: titleVal, en: titleVal },
+        desc: { tr: descVal, ar: descVal, en: descVal },
+        image: uploadedTempImage
+      });
+
+      document.getElementById("post-title-input").value = "";
+      document.getElementById("post-desc-input").value = "";
+      document.getElementById("post-photo-input").value = "";
+      uploadedTempImage = "";
+
+      const homeNavBtn = document.querySelector('.nav-btn[data-tab="home"]');
+      switchBottomTab("home", homeNavBtn);
+      renderPosts();
+    }
+
+    renderPosts();
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
+      
+      
